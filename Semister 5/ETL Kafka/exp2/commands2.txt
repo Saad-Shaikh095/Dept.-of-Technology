@@ -1,0 +1,13 @@
+docker start kafka
+docker compose ps 
+mkdir kafka-lab
+cd kafka-lab
+pip install kafka-python 
+pip show kafka-python 
+create-topic.py
+list topic.py 
+producer.py
+consumer.py
+
+python producer.py
+python consumer.py

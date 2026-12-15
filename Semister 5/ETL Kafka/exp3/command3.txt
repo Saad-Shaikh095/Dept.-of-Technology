@@ -1,0 +1,11 @@
+cd kafka-lab
+mkdir exp3
+cd exp3
+docker stop kafka
+code compose.yaml
+docker compose up -d
+docker compose ps
+docker compose exec kafka-1 /opt/kafka/bin/kafka-topics.sh --create --topic college-multi-broker --bootstrap-server kafka-1:19092 --partition 3 --replication-factor 3
+docker compose exec kafka-1 /opt/kafka/bin/kafka-topic.sh --describe --topic college-multi-broker --bootstrap-server localhost:19092
+docker compose exec kafka-1 /opt/kafka/bin/kafka-console-producer.sh --topic college-multi-broker -bootstrap-server kafka-1:19092
+docker compose exec kafka-1 /opt/kafka/bim/kafka-console-consumer.sh --topic college-multi-broker --bootstrap-server kafka-1:19092 --from-beginning

@@ -1,0 +1,9 @@
+docker install - https://www.docker.com/products/docker-desktop/
+docker --version 
+python --version
+docker pull apache/kafka:4.3.1
+docker ps 
+docker run -d --name kafka -p 9092:9092 apache/kafka:4.3.1
+docker start kafka
+docker logs kafka --tail=5
+docker stop kafka

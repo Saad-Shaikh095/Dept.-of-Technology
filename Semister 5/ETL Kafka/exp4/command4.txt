@@ -1,0 +1,19 @@
+cd kafka-practice 
+mkdir exp4
+cd exp4
+docker stop kafka
+code compose.yaml
+docker compose up -d
+docker compose ps 
+docker compose exec kafka-1 /opt/kafka/bin/kafka-topics.sh --create --topic word-input --bootstrap-server kafka-1:19092 --partitions 3 --replication-factor 3
+docker compose exec kafka-1 /opt/kafka/bin/kafka-topic.sh --create --topic word-count --bootstrap-server kafka-1:19092 --partitions 3 --replication-factor 3
+docker compose exec kafka-1 /opt/kafka/bin/kafka-topic.sh --list --bootstrap-server kafka-1:19092
+python -m venv venv
+venv\Scripts\activate 
+pip install kafka-python
+pip show kafka-pyhton
+word_producer.py
+word_count.py
+CMD1 - python word_producer.py
+CMD2 - python word_count.py
+CMD3 - docker compose exec kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --topic word_count --bootstrap-server kafka-1:19092 --from-beginning
