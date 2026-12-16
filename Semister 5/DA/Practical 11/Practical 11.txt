@@ -1,0 +1,164 @@
+#Prac 11A-
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+
+
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv"
+df = pd.read_csv(url)
+
+display(df.head())
+
+
+
+
+
+
+
+print(df.shape)
+print(df.columns)
+print(df.dtypes)
+display(df.describe())
+
+
+
+
+
+
+print(df.isnull().sum())
+print("Duplicates:", df.duplicated().sum())
+
+
+
+
+print(df["day"].unique())
+print(df["sex"].unique())
+print(df["smoker"].unique())
+
+
+
+
+df = df.drop_duplicates()
+df = df.dropna()
+
+
+
+
+
+df["sex"] = df["sex"].str.lower()
+df["smoker"] = df["smoker"].str.lower()
+df["day"] = df["day"].str.lower()
+df["time"] = df["time"].str.lower()
+
+
+
+
+
+df = df[df["total_bill"] > 0]
+
+print("Cleaned dataset:")
+print(df.shape)
+display(df.head())
+
+
+
+
+
+#Prac 11B-
+
+print(df[["total_bill", "tip", "size"]].mean())
+print(df[["total_bill", "tip", "size"]].median())
+display(df.describe())
+
+
+
+
+print(df["day"].value_counts())
+print(df["time"].value_counts())
+
+
+
+
+
+sns.histplot(data=df, x="total_bill")
+plt.title("Distribution of Restaurant Bills")
+plt.xlabel("Total Bill")
+plt.ylabel("Count")
+plt.show()
+
+
+
+
+sns.boxplot(data=df, x="day", y="tip")
+plt.title("Tips by Day")
+plt.xlabel("Day")
+plt.ylabel("Tip")
+plt.show()
+
+
+
+
+
+sns.scatterplot(data=df, x="total_bill", y="tip")
+plt.title("Bill vs Tip")
+plt.xlabel("Total Bill")
+plt.ylabel("Tip")
+plt.show()
+
+
+
+
+df["tip_percentage"] = (df["tip"] / df["total_bill"]) * 100
+
+tip_day = df.groupby("day")["tip_percentage"].mean()
+
+print(tip_day)
+
+tip_day.plot(kind="bar")
+plt.title("Average Tip Percentage by Day")
+plt.xlabel("Day")
+plt.ylabel("Tip Percentage")
+plt.show()
+
+
+
+
+
+corr = df.select_dtypes(include=np.number).corr()
+
+sns.heatmap(corr, annot=True)
+plt.title("Correlation Heatmap")
+plt.show()
+
+
+
+
+
+
+
+print("Average Bill:", round(df["total_bill"].mean(), 2))
+print("Average Tip:", round(df["tip"].mean(), 2))
+print("Highest Bill:", df["total_bill"].max())
+print("Busiest Day:", df["day"].value_counts().idxmax())
+print("Correlation:", round(df["total_bill"].corr(df["tip"]), 2))
+
+
+
+
+print("Restaurant Data Analysis")
+print("Average Bill:", round(df["total_bill"].mean(), 2))
+print("Average Tip:", round(df["tip"].mean(), 2))
+print("Most Busy Day:", df["day"].value_counts().idxmax())
+print("Highest Bill:", round(df["total_bill"].max(), 2))
+
+
+
+
+
+
+print("The restaurant dataset was collected, cleaned and analyzed.")
+print("Visualizations were created to identify patterns and relationships.")
+print("Meaningful insights were communicated through data storytelling.")

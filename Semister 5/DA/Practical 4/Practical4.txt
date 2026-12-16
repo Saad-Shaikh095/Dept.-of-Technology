@@ -1,0 +1,120 @@
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from scipy import stats
+
+df = pd.read_csv("netflix_titles.csv")
+
+print(df.head())
+
+
+
+
+data = df["release_year"].dropna()
+
+sns.histplot(data, kde=True)
+plt.title("Normal Distribution of Release Years")
+plt.xlabel("Release Year")
+plt.show()
+
+
+
+
+print("Mean:", data.mean())
+print("Standard Deviation:", data.std())
+
+
+
+
+from scipy.stats import binom
+
+n = 10
+p = 0.5
+
+x = np.arange(0, 11)
+y = binom.pmf(x, n, p)
+
+plt.bar(x, y)
+plt.title("Binomial Distribution")
+plt.xlabel("Number of Heads")
+plt.ylabel("Probability")
+plt.show()
+
+
+
+
+from scipy.stats import poisson
+
+x = np.arange(0, 15)
+y = poisson.pmf(x, mu=5)
+
+plt.bar(x, y)
+plt.title("Poisson Distribution")
+plt.xlabel("Number of Events")
+plt.ylabel("Probability")
+plt.show()
+
+
+
+
+data = df["release_year"].dropna()
+
+t_stat, p_value = stats.ttest_1samp(data, 2015)
+
+print("T-statistic:", t_stat)
+print("P-value:", p_value)
+
+if p_value < 0.05:
+    print("Reject Null Hypothesis")
+else:
+    print("Accept Null Hypothesis")
+
+
+
+
+
+movies = df[df["type"] == "Movie"]["release_year"].dropna()
+shows = df[df["type"] == "TV Show"]["release_year"].dropna()
+
+t_stat, p_value = stats.ttest_ind(movies, shows, equal_var=False)
+
+print("T-statistic:", t_stat)
+print("P-value:", p_value)
+
+if p_value < 0.05:
+    print("Reject Null Hypothesis")
+else:
+    print("Accept Null Hypothesis")
+
+
+
+
+table = pd.crosstab(df["type"], df["rating"])
+
+chi2, p_value, dof, expected = stats.chi2_contingency(table)
+
+print("Chi-Square:", chi2)
+print("P-value:", p_value)
+print("Degrees of Freedom:", dof)
+
+if p_value < 0.05:
+    print("Reject Null Hypothesis")
+else:
+    print("Fail to Reject Null Hypothesis")
+
+
+
+
+data = df["release_year"].dropna()
+
+ci = stats.t.interval(
+    confidence=0.95,
+    df=len(data)-1,
+    loc=data.mean(),
+    scale=stats.sem(data)
+)
+
+print("95% Confidence Interval:", ci)

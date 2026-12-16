@@ -1,0 +1,128 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("netflix_titles.csv")
+
+
+
+df = df.drop_duplicates()
+
+df["duration"] = df["duration"].fillna("Unknown")
+df["country"] = df["country"].fillna("Unknown")
+df["rating"] = df["rating"].fillna("Unknown")
+
+print(df.isnull().sum())
+
+
+
+print(df.describe())
+
+print("Total Titles:", len(df))
+print("Movies:", (df["type"] == "Movie").sum())
+print("TV Shows:", (df["type"] == "TV Show").sum())
+print("Average Release Year:", df["release_year"].mean())
+
+
+
+
+sns.countplot(data=df, x="type")
+
+plt.title("Movies vs TV Shows")
+plt.show()
+
+
+
+
+df["release_year"].hist(figsize=(8,5))
+
+plt.title("Release Year Distribution")
+plt.xlabel("Release Year")
+plt.show()
+
+
+
+
+from scipy import stats
+
+data = df["release_year"].dropna()
+
+print("Mean:", data.mean())
+print("Median:", data.median())
+print("Mode:", data.mode()[0])
+
+print("Standard Deviation:", data.std())
+
+print("T-test:", stats.ttest_1samp(data, 2015))
+
+
+
+
+# K Means
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+df["duration_num"] = df["duration"].str.extract(r"(\d+)")
+
+df["duration_num"] = pd.to_numeric(df["duration_num"])
+
+data = df[["release_year", "duration_num"]].dropna()
+
+scaler = StandardScaler()
+X = scaler.fit_transform(data)
+
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+
+data["Cluster"] = kmeans.fit_predict(X)
+
+print(data.head())
+
+
+
+
+# Decision Tree
+
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score
+
+df["duration_num"] = pd.to_numeric(
+    df["duration"].str.extract(r"(\d+)")[0]
+)
+
+data = df[["release_year", "duration_num", "type"]].dropna()
+
+le = LabelEncoder()
+data["type"] = le.fit_transform(data["type"])
+
+X = data[["release_year", "duration_num"]]
+y = data["type"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = DecisionTreeClassifier(random_state=42)
+
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+
+
+
+
+# Final Analysis
+
+print("TOTAL TITLES:", len(df))
+print("TOTAL MOVIES:", (df["type"] == "Movie").sum())
+print("TOTAL TV SHOWS:", (df["type"] == "TV Show").sum())
+
+print("TOP 5 COUNTRIES:")
+print(df["country"].str.split(", ").explode().value_counts().head())
+
+print("TOP 5 GENRES:")
+print(df["listed_in"].str.split(", ").explode().value_counts().head())

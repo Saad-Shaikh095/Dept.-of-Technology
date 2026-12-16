@@ -1,0 +1,54 @@
+# Python 
+a = 10
+b = 5
+
+print("Addition:", a + b)
+print("Subtraction:", a - b)
+print("Multiplication:", a * b)
+print("Division:", a / b)
+
+
+
+
+import pandas as pd
+
+data = {
+    "Name": ["Amit", "Rahul", "Sneha", "Priya"],
+    "Age": [20, 21, 19, 22],
+    "Marks": [85, 90, 78, 95]
+}
+
+df = pd.DataFrame(data)
+
+print(df)
+print(df.head())
+print(df.info())
+print(df.describe())
+
+
+
+
+
+
+
+# R
+a <- 10
+b <- 5
+
+print(a + b)
+print(a - b)
+print(a * b)
+print(a / b)
+
+
+
+data <- data.frame(
+  Name = c("Amit", "Rahul", "Sneha", "Priya"),
+  Age = c(20, 21, 19, 22),
+  Marks = c(85, 90, 78, 95)
+)
+
+print(data)
+head(data)
+str(data)
+summary(data)

@@ -1,0 +1,98 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("netflix_titles.csv")
+
+print(df.head())
+
+
+
+
+sns.countplot(data=df, x="type")
+plt.title("Movies vs TV Shows")
+plt.xlabel("Type")
+plt.ylabel("Count")
+plt.show()
+
+
+
+
+plt.figure(figsize=(10, 5))
+
+plt.hist(df["release_year"], bins=20, edgecolor="black")
+
+plt.title("Netflix Release Year Distribution")
+plt.xlabel("Release Year")
+plt.ylabel("Frequency")
+
+plt.show()
+
+
+
+
+
+plt.figure(figsize=(10, 4))
+
+sns.boxplot(x=df["release_year"])
+
+plt.title("Release Year Boxplot")
+plt.show()
+
+
+
+
+
+df["date_added"] = pd.to_datetime(df["date_added"], errors="coerce")
+
+df["year_added"] = df["date_added"].dt.year
+
+corr = df[["release_year", "year_added"]].corr()
+
+sns.heatmap(corr, annot=True, cmap="coolwarm")
+
+plt.title("Netflix Correlation Heatmap")
+plt.show()
+
+
+
+
+
+sns.pairplot(df[["release_year", "year_added"]].dropna().sample(500, random_state=42))
+
+plt.show()
+
+
+
+
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+sns.countplot(data=df, x="type", ax=axes[0])
+axes[0].set_title("Movies vs TV Shows")
+
+sns.histplot(data=df, x="release_year", bins=20, ax=axes[1])
+axes[1].set_title("Release Year Distribution")
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
+genres = df["listed_in"].dropna().str.split(",").explode().str.strip()
+
+top10 = genres.value_counts().head(10)
+
+plt.figure(figsize=(10, 5))
+
+sns.barplot(x=top10.values, y=top10.index)
+
+plt.title("Top 10 Netflix Genres")
+plt.xlabel("Number of Titles")
+plt.ylabel("Genres")
+
+plt.show()

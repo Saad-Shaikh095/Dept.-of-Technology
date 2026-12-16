@@ -1,0 +1,171 @@
+!pip install mlxtend
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+from mlxtend.frequent_patterns import apriori
+from mlxtend.frequent_patterns import association_rules
+from mlxtend.preprocessing import TransactionEncoder
+import warnings
+warnings.filterwarnings('ignore', category=DeprecationWarning)
+
+
+
+transactions = [
+    ["Milk", "Bread", "Butter"],
+    ["Bread", "Butter"],
+    ["Milk", "Bread"],
+    ["Milk", "Bread", "Butter", "Eggs"],
+    ["Bread", "Eggs"],
+    ["Milk", "Bread", "Butter"],
+    ["Milk", "Eggs"],
+    ["Bread", "Butter", "Eggs"],
+    ["Milk", "Bread", "Butter"],
+    ["Milk", "Bread", "Eggs"],
+    ["Bread", "Butter"],
+    ["Milk", "Bread", "Butter", "Eggs"]
+]
+
+
+
+
+
+encoder= TransactionEncoder()
+encoded= encoder.fit(transactions).transform(transactions)
+basket= pd.DataFrame(encoded, columns= encoder.columns_)
+print(basket)
+
+
+
+
+
+frequent_itemsets= apriori(basket, min_support= 0.25, use_colnames= True)
+frequent_itemsets= frequent_itemsets.sort_values(by= 'support', ascending= False)
+print(frequent_itemsets)
+
+
+
+
+
+rules= association_rules(frequent_itemsets, metric= 'confidence', min_threshold= 0.50)
+rules= rules.sort_values(by= 'lift', ascending= False)
+print(rules[['antecedents','consequents','support','confidence','lift']])
+
+
+
+
+
+
+sns.barplot(data=frequent_itemsets, x='support', y='itemsets')
+plt.title('Frequent Itemsets')
+plt.show()
+
+sns.scatterplot(data=rules, x='support', y='confidence',hue='lift')
+plt.title('Association Rules')
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+#Prac 10B-
+
+np.random.seed(42)
+normal_spendings = np.random.normal(5000, 900, 100)
+normal_transactions = np.random.normal(20, 5, 100)
+
+
+
+
+normal_data = pd.DataFrame({
+    'Spending': normal_spendings,
+    'Transactions': normal_transactions
+})
+display(normal_data.head())
+
+
+
+
+
+anomalies = pd.DataFrame({
+    'Spending': [15000, 18000, 500, 16000, 20000],
+    'Transactions': [80, 3, 75, 2, 95]
+})
+data = pd.concat([normal_data, anomalies], ignore_index=True)
+data['Transactions'] = data['Transactions'].clip(lower=1)
+display(data.head())
+
+
+
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(data[['Spending', 'Transactions']])
+
+
+
+
+
+
+iso= IsolationForest(
+    contamination=0.05,
+    random_state=42)
+data["IF_pred"]= iso.fit_predict(X_scaled)
+data["IF_anamoly"]= data["IF_pred"].map({
+    1:'Normal',
+    -1:'Anamoly',})
+print(data["IF_anamoly"].value_counts())
+display(data[data['IF_anamoly'] =="Anamoly"])
+
+
+
+
+
+
+data=data.drop(columns=['Isolation_Forest'],errors='ignore')
+
+
+
+
+
+
+dbscan = DBSCAN(eps=0.65, min_samples=5)
+data['DBSCAN_pred'] = dbscan.fit_predict(X_scaled)
+data['DBSCAN_anamoly'] = data['DBSCAN_pred'].map({
+    0: 'Normal',
+    -1: 'Anamoly'})
+print("DBSCAN Results:")
+print(data['DBSCAN_anamoly'].value_counts())
+print("DBSCAN Anomalies:")
+display(data[data['DBSCAN_anamoly'] == 'Anamoly'])
+
+
+
+
+
+
+plt.figure(figsize=(7, 5))
+sns.scatterplot(data=data, x='Spending', y='Transactions')
+plt.title("Original Data")
+plt.show()
+
+
+
+
+
+
+plt.figure(figsize=(7, 5))
+sns.scatterplot(data=data, x='Spending', y='Transactions',hue='IF_anamoly')
+plt.title("Isolation Forest Anomaly Detection")
+plt.show()
+
+
+
+
+
+
+plt.figure(figsize=(7, 5))
+sns.scatterplot(data=data, x='Spending', y='Transactions', hue='DBSCAN_anamoly')
+plt.title("DBSCAN Anomaly Detection")
+plt.show()

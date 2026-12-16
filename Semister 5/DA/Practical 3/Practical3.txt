@@ -1,0 +1,74 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("netflix_titles.csv")
+
+print(df.head())
+
+
+
+print("Shape:", df.shape)
+print(df.info())
+print(df.describe())
+print(df.isnull().sum())
+
+
+
+print(df["type"].value_counts())
+
+sns.countplot(data=df, x="type")
+plt.title("Movies vs TV Shows")
+plt.show()
+
+
+
+print("Mean:", df["release_year"].mean())
+print("Median:", df["release_year"].median())
+print("Mode:", df["release_year"].mode()[0])
+
+
+
+print("Variance:", df["release_year"].var())
+print("Standard Deviation:", df["release_year"].std())
+print("Range:", df["release_year"].max() - df["release_year"].min())
+
+
+
+plt.hist(df["release_year"], bins=20, edgecolor="black")
+plt.title("Netflix Content Release Years")
+plt.xlabel("Release Year")
+plt.ylabel("Number of Titles")
+plt.show()
+
+
+
+sns.boxplot(x=df["release_year"])
+plt.title("Release Year Boxplot")
+plt.show()
+
+
+
+countries = df["country"].dropna().str.split(",").explode().str.strip()
+
+top10 = countries.value_counts().head(10)
+
+top10.plot(kind="bar")
+plt.title("Top 10 Content Producing Countries")
+plt.xlabel("Country")
+plt.ylabel("Number of Titles")
+plt.show()
+
+
+
+df["date_added"] = pd.to_datetime(df["date_added"], errors="coerce")
+df["year_added"] = df["date_added"].dt.year
+
+corr = df[["release_year", "year_added"]].corr()
+
+sns.heatmap(corr, annot=True, cmap="coolwarm")
+plt.title("Netflix Content Correlation")
+plt.show()
+
+
