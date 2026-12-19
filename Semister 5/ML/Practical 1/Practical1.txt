@@ -1,0 +1,90 @@
+# Introduction to Machine Learning Workflow and Dataset Understanding
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+import seaborn as sns 
+import sklearn 
+
+
+
+from sklearn.datasets import load_iris 
+
+iris= load_iris()
+
+
+
+
+
+print(iris.feature_names)
+print(iris.target_names)
+
+
+
+
+
+df = pd.DataFrame(data = iris.data, columns = iris.feature_names)
+
+print(df.head())
+
+
+
+df["Species"] = iris.target
+
+df.head()
+
+
+
+
+
+print(df.describe())
+print(df.info())
+print(df.shape)
+print(df.columns.tolist())
+print(df.isnull().sum())
+print(df.duplicated().sum())
+
+df['Species'].value_counts()
+
+
+
+
+
+x = df.iloc[:, :-1]
+y = df.iloc[:, -1]
+
+print(x)
+print(y)
+
+
+
+
+from sklearn.model_selection import train_test_split
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size = 0.2, random_state = 42)
+
+
+
+
+
+
+print(x_train.head())
+print("\n", x_test.head())
+print("\n",y_train.head())
+print("\n",y_test.head())
+
+
+
+
+plt.figure(figsize=(5, 4))
+
+plt.scatter(
+    df["sepal length (cm)"],
+    df["sepal width (cm)"]
+)
+
+plt.xlabel("Sepal Length (cm)")
+plt.ylabel("Sepal Width (cm)")
+plt.title("Iris Dataset Visualization")
+
+plt.show()

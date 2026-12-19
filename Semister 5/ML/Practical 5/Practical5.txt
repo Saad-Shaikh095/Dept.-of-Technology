@@ -1,0 +1,282 @@
+Ridge and Lasso Regularization
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error, r2_score
+
+
+
+data = {
+    "x": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "y": [1.2, 3.8, 8.5, 15.3, 23.5, 36.5,
+          48.0, 64.5, 80.0, 101.0, 120.0, 145.0]
+}
+
+df = pd.DataFrame(data)
+
+X = df[["x"]]
+y = df["y"]
+
+print(df)
+
+
+
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(X, y, s=60)
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Original Dataset")
+
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+model_underfit = Pipeline([
+    ("poly", PolynomialFeatures(degree=1)),
+    ("lin_reg", LinearRegression())
+])
+
+model_underfit.fit(X, y)
+
+x_plot = np.linspace(1, 12, 300).reshape(-1, 1)
+
+y_pred_underfit = model_underfit.predict(x_plot)
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_underfit, linewidth=2, label="Degree 1", color="green")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Underfit Model")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+model_good = Pipeline([
+    ("poly", PolynomialFeatures(degree=2)),
+    ("lin_reg", LinearRegression())
+])
+
+model_good.fit(X, y)
+
+y_pred_good = model_good.predict(x_plot)
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_good, linewidth=2, label="Degree 2", color="red")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Good Fit Model - Degree 2")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+model_overfit = Pipeline([
+    ("poly", PolynomialFeatures(degree=15)),
+    ("scale", StandardScaler()),
+    ("lin_reg", LinearRegression())
+])
+
+model_overfit.fit(X, y)
+
+y_pred_overfit = model_overfit.predict(x_plot)
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_overfit, linewidth=2, label="Degree 15", color="yellow")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("High - Degree Polynomial Model")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+ridge_model = Pipeline([
+    ("poly", PolynomialFeatures(degree=15)),
+    ("scale", StandardScaler()),
+    ("ridge", Ridge(alpha=0.05))
+])
+
+ridge_model.fit(X, y)
+
+y_pred_ridge = ridge_model.predict(x_plot)
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_overfit, linewidth=2, label="High-Degree Model", color="orange")
+plt.plot(x_plot, y_pred_ridge, linewidth=2, label="Ridge Model", color="blue")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Effect of Ridge Regularization")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+
+
+
+lasso_model = Pipeline([
+    ("poly", PolynomialFeatures(degree=15)),
+    ("scale", StandardScaler()),
+    ("lasso", Lasso(alpha=0.05, max_iter=100000))
+])
+
+lasso_model.fit(X, y)
+
+y_pred_lasso = lasso_model.predict(x_plot)
+
+plt.figure(figsize=(8, 5))
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_overfit, linewidth=2, label="High-Degree Model", color="orange")
+plt.plot(x_plot, y_pred_lasso, linewidth=2, label="High-Degree + Lasso")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Effect of Lasso Regularization")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+plt.figure(figsize=(10, 6))
+
+plt.scatter(X, y, s=60, label="Data")
+plt.plot(x_plot, y_pred_underfit, linewidth=2, label="Degree 1 - Underfit")
+plt.plot(x_plot, y_pred_good, linewidth=2, label="Degree 2 - Good Fit")
+plt.plot(x_plot, y_pred_overfit, linewidth=2, label="Degree 15 - High Complexity")
+plt.plot(x_plot, y_pred_ridge, linewidth=2, label="Degree 15 + Ridge")
+plt.plot(x_plot, y_pred_lasso, linewidth=2, label="Degree 15 + Lasso")
+
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.title("Comparison of Regression Models")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+
+
+
+
+
+
+
+
+models = {
+    "Degree 1": model_underfit,
+    "Degree 2": model_good,
+    "Degree 15": model_overfit,
+    "Degree 15 + Ridge": ridge_model,
+    "Degree 15 + Lasso": lasso_model
+}
+
+results = []
+
+for name, model in models.items():
+    prediction = model.predict(X)
+
+    mse = mean_squared_error(y, prediction)
+    rmse = np.sqrt(mse)
+    r2 = r2_score(y, prediction)
+
+    results.append([name, mse, rmse, r2])
+
+results_df = pd.DataFrame(
+    results,
+    columns=["Model", "MSE", "RMSE", "R2"]
+)
+
+print(results_df)
+
+
+
+
+
+
+
+
+
+
+
+alphas = [0.01, 0.1, 1, 10, 100]
+
+for alpha in alphas:
+
+    ridge = Pipeline([
+        ("poly", PolynomialFeatures(degree=15)),
+        ("scale", StandardScaler()),
+        ("ridge", Ridge(alpha=alpha))
+    ])
+
+    ridge.fit(X, y)
+
+    prediction = ridge.predict(X)
+
+    mse = mean_squared_error(y, prediction)
+    rmse = np.sqrt(mse)
+    r2 = r2_score(y, prediction)
+
+    print(
+        "Alpha:", alpha,
+        "MSE:", round(mse, 4),
+        "RMSE:", round(rmse, 4),
+        "R2:", round(r2, 4)
+    )

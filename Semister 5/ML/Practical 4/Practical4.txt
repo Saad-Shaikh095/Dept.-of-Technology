@@ -1,0 +1,195 @@
+Feature Scaling using Standardization
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import sklearn
+
+from sklearn.preprocessing import StandardScaler
+
+
+
+
+
+df = pd.read_csv(
+    "/content/ML_Lab_Multiple Linear Regression House Prices.csv"
+)
+
+df
+
+
+
+
+print(df.describe())
+
+df.info()
+
+df.isnull().sum()
+
+
+
+
+features = [
+    "Area_sqft",
+    "Bedrooms",
+    "Bathrooms",
+    "Age_years",
+    "Distance_to_Metro_km",
+    "Parking",
+    "Floor",
+    "Balconies"
+]
+
+X = df[features].values
+
+y = df["Price_Lakhs"].values
+
+
+
+
+
+m = len(y)
+
+weights = np.zeros(X.shape[1])
+
+bias = 0
+
+learning_rate = 0.0000001
+
+iterations = 1000
+
+print(m)
+print("Weights:", weights)
+
+
+
+
+cost_history = []
+
+
+
+
+for i in range(iterations):
+
+    y_pred = X @ weights + bias
+
+    error = y_pred - y
+
+    individual_loss = 0.5 * (error ** 2)
+
+    cost = np.mean(individual_loss)
+
+    cost_history.append(cost)
+
+    dw = (1/m) * (X.T @ error)
+
+    db = (1/m) * np.sum(error)
+
+    weights = weights - learning_rate * dw
+
+    bias = bias - learning_rate * db
+
+
+
+
+
+
+
+y_pred
+error
+cost
+
+print("Weights:", weights)
+print("Bias:", bias)
+
+
+
+
+
+
+print("Final Cost:", cost_history[-1])
+
+plt.plot(cost_history, color="black")
+
+plt.xlabel("Iteration")
+plt.ylabel("Cost")
+
+plt.title("Gradient Descent Without Feature Scaling")
+
+plt.show()
+
+
+
+
+
+scaler = StandardScaler()
+
+X_scaled = scaler.fit_transform(X)
+
+print(X_scaled[:5])
+
+
+
+
+
+weights = np.zeros(X_scaled.shape[1])
+
+bias = 0
+
+learning_rate = 0.01
+
+iterations = 1000
+
+cost_history_scaled = []
+
+
+
+
+
+
+
+for i in range(iterations):
+
+    y_pred = X_scaled @ weights + bias
+
+    error = y_pred - y
+
+    individual_loss = 0.5 * (error ** 2)
+
+    cost = np.mean(individual_loss)
+
+    cost_history_scaled.append(cost)
+
+    dw = (1/m) * (X_scaled.T @ error)
+
+    db = (1/m) * np.sum(error)
+
+    weights = weights - learning_rate * dw
+
+    bias = bias - learning_rate * db
+
+
+
+
+print("Weights:", weights)
+
+print("Bias:", bias)
+
+print("Final Cost:", cost_history_scaled[-1])
+
+
+
+
+
+plt.plot(cost_history_scaled, color="black")
+
+plt.xlabel("Iteration")
+plt.ylabel("Cost")
+
+plt.title("Gradient Descent With Feature Scaling")
+
+plt.show()
+
+
+

@@ -1,0 +1,80 @@
+# Implementation and Evaluation of K-Means Clustering (Cluster Formation, Centroids, Elbow Method, Silhouette Score, DBI and Visualization)
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, davies_bouldin_score
+
+# Create dataset
+X, y = make_blobs(n_samples=300, centers=4, random_state=42)
+
+df = pd.DataFrame(X, columns=["AnnualIncome", "SpendingScore"])
+df.to_csv("customer_segmentation.csv", index=False)
+
+print(df.head())
+
+# Visualize original data
+plt.scatter(X[:, 0], X[:, 1])
+plt.title("Original Data")
+plt.show()
+
+# Apply K-Means
+model = KMeans(n_clusters=4, random_state=42, n_init=10)
+labels = model.fit_predict(X)
+
+print("Centroids:")
+print(model.cluster_centers_)
+
+print("Cluster Sizes:")
+print(pd.Series(labels).value_counts())
+
+# Visualize clusters
+plt.scatter(X[:, 0], X[:, 1], c=labels)
+plt.scatter(model.cluster_centers_[:, 0],
+            model.cluster_centers_[:, 1],
+            color="red", marker="X", s=200)
+
+plt.title("K-Means Clustering")
+plt.show()
+
+# Elbow Method, Silhouette Score and DBI
+wcss = []
+silhouette = []
+dbi = []
+K = range(2, 9)
+
+for k in K:
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
+    pred = km.fit_predict(X)
+
+    wcss.append(km.inertia_)
+    silhouette.append(silhouette_score(X, pred))
+    dbi.append(davies_bouldin_score(X, pred))
+
+# Display results
+results = pd.DataFrame({
+    "K": list(K),
+    "WCSS": wcss,
+    "Silhouette Score": silhouette,
+    "DBI": dbi
+})
+
+print(results.round(3))
+
+# Elbow graph
+plt.plot(K, wcss, marker="o")
+plt.xlabel("Number of Clusters")
+plt.ylabel("WCSS")
+plt.title("Elbow Method")
+plt.show()
+
+# Silhouette graph
+plt.plot(K, silhouette, marker="o")
+plt.xlabel("Number of Clusters")
+plt.ylabel("Silhouette Score")
+plt.title("Silhouette Score")
+plt.show()
