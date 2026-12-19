@@ -1,0 +1,98 @@
+# Implementation of Q-Learning for a Game-Playing Agent (Case Study: Frozen Lake Environment)
+
+
+import gymnasium as gym
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Create environment
+env = gym.make("FrozenLake-v1", map_name="4x4",
+               is_slippery=True)
+
+n_states = env.observation_space.n
+n_actions = env.action_space.n
+
+# Set parameters
+alpha = 0.8
+gamma = 0.95
+epsilon = 1.0
+episodes = 20000
+
+# Create Q-table
+Q = np.zeros((n_states, n_actions))
+rewards = []
+
+# Training
+for episode in range(episodes):
+    state, info = env.reset()
+    total_reward = 0
+
+    for step in range(100):
+
+        # Choose action
+        if np.random.random() < epsilon:
+            action = env.action_space.sample()
+        else:
+            action = np.argmax(Q[state])
+
+        # Perform action
+        next_state, reward, terminated, truncated, info = env.step(action)
+
+        # Update Q-table
+        target = reward + gamma * np.max(Q[next_state]) * (not terminated)
+        Q[state, action] += alpha * (target - Q[state, action])
+
+        state = next_state
+        total_reward += reward
+
+        if terminated or truncated:
+            break
+
+    rewards.append(total_reward)
+    epsilon = max(0.05, epsilon * 0.999)
+
+env.close()
+
+# Display Q-table
+print("Learned Q-table:")
+print(Q.round(3))
+
+# Training graph
+plt.plot(np.convolve(rewards, np.ones(500)/500, mode="valid"))
+plt.title("Q-Learning Progress")
+plt.xlabel("Episodes")
+plt.ylabel("Success Rate")
+plt.show()
+
+# Test the trained agent
+test_env = gym.make("FrozenLake-v1", map_name="4x4",
+                    is_slippery=True)
+
+success = 0
+
+for episode in range(1000):
+    state, info = test_env.reset()
+
+    for step in range(100):
+        action = np.argmax(Q[state])
+
+        next_state, reward, terminated, truncated, info = test_env.step(action)
+        state = next_state
+
+        if terminated or truncated:
+            if reward == 1:
+                success += 1
+            break
+
+print("Successful Episodes:", success)
+print("Success Rate:", success / 1000 * 100, "%")
+
+test_env.close()
+
+# Display learned policy
+symbols = ["←", "↓", "→", "↑"]
+policy = np.argmax(Q, axis=1).reshape(4, 4)
+
+print("Learned Policy:")
+for row in policy:
+    print(" ".join(symbols[a] for a in row))
