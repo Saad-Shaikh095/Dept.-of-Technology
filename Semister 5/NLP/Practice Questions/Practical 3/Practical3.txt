@@ -1,0 +1,153 @@
+
+#QS-3: Bag of Words
+# For the documents The girl bought a chocolate, The boy ate the chocolate, The girl bought a toy, The girl played with the toy,
+# build the vocabulary and the Bag of Words matrix by hand, verify with CountVectorizer, and
+# show that The girl bought the toy and The toy bought the girl give identical vectors.
+
+
+import nltk
+import pandas as pd
+
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from sklearn.feature_extraction.text import CountVectorizer
+
+nltk.download("punkt_tab", quiet=True)
+nltk.download("stopwords", quiet=True)
+
+# Four given documents
+documents = [
+    "The girl bought a chocolate",
+    "The boy ate the chocolate",
+    "The girl bought a toy",
+    "The girl played with the toy"
+]
+
+# 1. Preprocessing
+stop_words = set(stopwords.words("english"))
+
+def preprocess(doc):
+    words = word_tokenize(doc.lower())
+    return [w for w in words if w.isalpha() and w not in stop_words]
+
+processed = [preprocess(doc) for doc in documents]
+
+print("Processed Documents:")
+for doc in processed:
+    print(doc)
+
+# 2. Build Vocabulary
+vocabulary = sorted(set(w for doc in processed for w in doc))
+
+print("\nVocabulary:")
+print(vocabulary)
+
+# 3. Build Manual Bag of Words Matrix
+bow = []
+
+for doc in processed:
+    row = [doc.count(word) for word in vocabulary]
+    bow.append(row)
+
+df = pd.DataFrame(bow, columns=vocabulary)
+
+print("\nManual Bag of Words Matrix:")
+display(df)
+
+# 4. Verify using CountVectorizer
+cv = CountVectorizer(stop_words="english")
+X = cv.fit_transform(documents)
+
+df_cv = pd.DataFrame(
+    X.toarray(),
+    columns=cv.get_feature_names_out()
+)
+
+print("\nCountVectorizer Matrix:")
+display(df_cv)
+
+print("\nBoth Matrices are Identical:", df.equals(df_cv))
+
+# 5. Compare two sentences
+a = "The girl bought the toy"
+b = "The toy bought the girl"
+
+cv2 = CountVectorizer(stop_words="english")
+vectors = cv2.fit_transform([a, b]).toarray()
+
+print("\nFirst Sentence Vector:", vectors[0])
+print("Second Sentence Vector:", vectors[1])
+
+print("Same Vector:", (vectors[0] == vectors[1]).all())
+
+
+"""
+THEORY:
+
+1. Bag of Words (BoW):
+Bag of Words is a text representation technique
+that converts text into numerical form by counting
+the frequency of each word.
+
+2. Vocabulary:
+Vocabulary is the collection of all unique words
+present in the given documents.
+
+3. Bag of Words Matrix:
+It is a matrix that represents the frequency of
+each vocabulary word in every document.
+
+4. CountVectorizer:
+CountVectorizer is a Scikit-learn function used
+to convert text documents into numerical vectors
+based on word frequency.
+
+5. Limitation:
+Bag of Words does not understand the meaning
+or order of words. It only counts word frequency.
+Therefore, two sentences with the same words
+can have identical vectors even if their meanings
+are different.
+"""
+
+"""
+EXPLANATION:
+
+1. Import NLTK, Pandas and CountVectorizer libraries.
+2. Take four given text documents.
+3. Load English stop words using NLTK.
+4. Convert text into lowercase using lower().
+5. Tokenize each document using word_tokenize().
+6. Remove punctuation and stop words.
+7. Build a vocabulary containing all unique words.
+8. Create a manual Bag of Words matrix by counting
+   the frequency of each vocabulary word.
+9. Use CountVectorizer to generate the BoW matrix.
+10. Compare both matrices to verify the results.
+11. Take two sentences with the same words but
+    different word order.
+12. Convert both sentences into numerical vectors.
+13. Check whether both vectors are identical.
+"""
+
+
+"""
+ALGORITHM:
+
+1. Start.
+2. Import the required libraries.
+3. Download the required NLTK datasets.
+4. Take four input documents.
+5. Convert documents into lowercase.
+6. Tokenize the documents into words.
+7. Remove stop words and punctuation.
+8. Create a vocabulary of unique words.
+9. Build the manual Bag of Words matrix.
+10. Apply CountVectorizer to create another matrix.
+11. Compare both matrices.
+12. Take two sentences with different word orders.
+13. Convert both sentences into numerical vectors.
+14. Check whether both vectors are identical.
+15. Display the results.
+16. Stop.
+"""

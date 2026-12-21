@@ -1,0 +1,243 @@
+#QS-13: Train unigram, bigram and trigram models on i love nlp and i love machine learning, apply add-one smoothing, and compute the perplexity of i love learning for n = 1, 2, 3.
+# Explain what a lower value means and why smoothing is needed.
+
+
+
+import math
+from collections import Counter
+
+
+
+train_text = "i love nlp and i love machine learning"
+train_tokens = train_text.split()
+
+test_text = "i love learning"
+test_tokens = test_text.split()
+
+print("Training Corpus:", train_text)
+print("Training Tokens:", train_tokens)
+print("Testing Sentence:", test_text)
+
+
+
+
+def ngrams(tokens, n):
+    return [tuple(tokens[i:i + n])
+        for i in range(len(tokens) - n + 1)]
+
+
+
+
+def train_ngram(tokens, n):
+    ng = Counter(ngrams(tokens, n))
+    if n > 1:
+        ctx = Counter(ngrams(tokens, n - 1))
+    else:
+        ctx = None
+
+    vocab = set(tokens)
+    return ng, ctx, vocab
+
+
+
+
+for n in [1, 2, 3]:
+    ng, ctx, vocab = train_ngram(train_tokens, n)
+    print(f"\n{n}-gram counts:")
+    for gram, count in ng.items():
+        print(gram, ":", count)
+
+
+
+
+def prob_add1(ngram, ng_counts, ctx_counts, vocab):
+    V = len(vocab)
+    if len(ngram) == 1:
+        total = sum(ng_counts.values())
+        return (ng_counts[ngram] + 1) / (total + V)
+
+    context = ngram[:-1]
+
+    return ( ng_counts[ngram] + 1 ) / (ctx_counts[context] + V)
+
+
+
+
+def perplexity(test_tokens, n, ng_counts, ctx_counts, vocab):
+    test_ngrams = ngrams(test_tokens, n)
+    if not test_ngrams:
+        return float("inf")
+    log_probability_sum = 0.0
+    for gram in test_ngrams:
+        p = prob_add1(gram, ng_counts, ctx_counts, vocab)
+
+        log_probability_sum += math.log(p)
+
+    return math.exp(-log_probability_sum / len(test_ngrams) )
+
+
+
+
+
+for n in [1, 2, 3]:
+    ng, ctx, vocab = train_ngram(train_tokens, n)
+    ppl = perplexity(test_tokens, n, ng, ctx, vocab)
+
+    print(f"{n}-gram perplexity for '{test_text}': {ppl:.4f}")
+
+
+
+
+print("\nEXPLANATION")
+
+print("Lower perplexity means the model predicts")
+print("the testing sentence more confidently.")
+
+print("Add-one smoothing adds 1 to every n-gram count")
+print("to avoid zero probability for unseen n-grams.")
+
+
+
+"""
+THEORY:
+
+An N-gram model is a language model that predicts words
+based on the previous words.
+
+There are three types:
+
+1. Unigram:
+   Considers one word at a time.
+   Example: i, love, nlp
+
+2. Bigram:
+   Considers two consecutive words.
+   Example: i love, love nlp
+
+3. Trigram:
+   Considers three consecutive words.
+   Example: i love nlp
+
+Add-One Smoothing:
+It adds 1 to every n-gram count to avoid zero probability.
+
+For Unigram:
+
+P(word) = (Count(word) + 1) / (Total words + V)
+
+For Bigram and Trigram:
+
+P(word | context) =
+(Count(context, word) + 1) /
+(Count(context) + V)
+
+Here, V represents vocabulary size.
+
+Perplexity:
+Perplexity measures how well a language model predicts
+a testing sentence.
+
+Formula:
+
+Perplexity = exp(- Average Log Probability)
+
+A lower perplexity means the model predicts the
+testing sentence better.
+
+Smoothing is needed because an unseen n-gram would
+otherwise have zero probability.
+"""
+
+
+
+"""
+EXPLANATION:
+
+1. Import math and Counter libraries.
+
+2. Create the training sentence:
+   "i love nlp and i love machine learning"
+
+3. Create the testing sentence:
+   "i love learning"
+
+4. Split both sentences into individual words using split().
+
+5. Define ngrams():
+   It creates sequences of consecutive words.
+   - n = 1 creates unigram.
+   - n = 2 creates bigram.
+   - n = 3 creates trigram.
+
+6. Define train_ngram():
+   - Counts the frequency of each n-gram using Counter.
+   - Creates context counts for bigram and trigram.
+   - Creates a vocabulary of unique words.
+
+7. Train unigram, bigram and trigram models.
+
+8. Display the n-gram counts.
+
+9. Define prob_add1():
+   Calculates the probability using Add-One Smoothing.
+   It adds 1 to the n-gram count to avoid zero probability.
+
+10. Define perplexity():
+    - Generates n-grams from the testing sentence.
+    - Calculates the probability of each n-gram.
+    - Calculates the sum of log probabilities.
+    - Uses the perplexity formula to calculate the final value.
+
+11. Run the perplexity function for n = 1, 2 and 3.
+
+12. Display the perplexity of all three models.
+
+13. A lower perplexity indicates better prediction
+    of the testing sentence.
+
+14. Stop.
+"""
+
+
+
+"""
+ALGORITHM:
+
+1. Start the program.
+
+2. Import math and Counter libraries.
+
+3. Store the training and testing sentences.
+
+4. Convert both sentences into tokens.
+
+5. Generate unigram, bigram and trigram sequences.
+
+6. Count the frequency of each n-gram.
+
+7. Calculate context counts for bigram and trigram models.
+
+8. Create the vocabulary from training tokens.
+
+9. Apply Add-One Smoothing to calculate probabilities.
+
+10. Generate n-grams from the testing sentence.
+
+11. Calculate the log probability of each testing n-gram.
+
+12. Add all log probabilities.
+
+13. Calculate perplexity using:
+    exp(-sum of log probabilities / number of n-grams)
+
+14. Repeat the process for:
+    - Unigram (n = 1)
+    - Bigram (n = 2)
+    - Trigram (n = 3)
+
+15. Display all three perplexity values.
+
+16. Explain that lower perplexity means better prediction.
+
+17. Stop.
+"""

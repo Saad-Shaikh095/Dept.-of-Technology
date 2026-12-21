@@ -1,0 +1,126 @@
+
+# QS-2: Paragraphs, sentences, words and POS tags
+# Write a program that splits a three-paragraph text into paragraphs, sentences and words, and prints the first five POS tags of each sentence.
+# Show that Dr. Smith does not end a sentence.
+
+import nltk
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('averaged_perceptron_tagger_eng')
+from nltk.tokenize import sent_tokenize, word_tokenize
+
+
+# Three-paragraph text
+document_text = """
+Natural Language Processing (NLP) is a subfield of artificial intelligence. It focuses on the interaction between computers and humans.
+
+Dr. Smith from Acme Corp announced a new breakthrough on October 22, 2026. The research facility is located in San Francisco, California.
+
+NLP helps computers understand human language. It is used in chatbots, translation and text analysis.
+"""
+
+print("Document Structure Extraction")
+
+# 1. Split into paragraphs
+paragraphs = [p.strip() for p in document_text.split("\n\n") if p.strip()]
+
+print("\nTotal Paragraphs:", len(paragraphs))
+
+# 2. Process each paragraph
+for i, paragraph in enumerate(paragraphs, 1):
+
+    print("\nParagraph", i, ":", paragraph)
+
+    # 3. Split into sentences
+    sentences = sent_tokenize(paragraph)
+
+    print("Total Sentences:", len(sentences))
+
+    for j, sentence in enumerate(sentences, 1):
+
+        print("\nSentence", j, ":", sentence)
+
+        # 4. Split into words
+        words = word_tokenize(sentence)
+
+        print("Words:", words)
+
+        # 5. Apply POS tagging
+        tags = nltk.pos_tag(words)
+
+        print("First 5 POS Tags:", tags[:5])
+
+# 6. Check Dr. Smith
+print("\nObservation:")
+print("Dr. Smith does not end a sentence.")
+print("The sentence tokenizer correctly identifies the full sentence.")
+
+
+
+
+
+'''
+
+THEORY:
+
+1. Paragraph:
+A paragraph is a group of sentences that discuss
+a particular topic.
+
+2. Sentence Tokenization:
+It is the process of dividing a paragraph into
+individual sentences using sent_tokenize().
+
+3. Word Tokenization:
+It is the process of dividing a sentence into
+individual words using word_tokenize().
+
+4. POS Tagging:
+POS stands for Part of Speech. It identifies the
+grammatical category of each word, such as noun,
+verb, adjective and adverb.
+
+5. Sentence Boundary Detection:
+It identifies where a sentence starts and ends.
+For example, Dr. Smith does not end a sentence
+because Dr. is an abbreviation.
+
+
+
+EXPLANATION:
+
+1. Import the NLTK library.
+2. Download the required NLTK datasets.
+3. Import sent_tokenize() and word_tokenize().
+4. Store the three-paragraph text in a variable.
+5. Use split("\n\n") to separate the paragraphs.
+6. Use sent_tokenize() to divide each paragraph
+   into individual sentences.
+7. Use word_tokenize() to divide each sentence
+   into individual words.
+8. Use nltk.pos_tag() to identify the POS tags
+   of each word.
+9. Display the first five POS tags of each sentence.
+10. Finally, observe that Dr. Smith is treated
+    as part of the same sentence.
+
+
+
+ALGORITHM:
+
+1. Start.
+2. Import the required NLTK library.
+3. Download the required NLTK datasets.
+4. Take a three-paragraph input text.
+5. Split the text into paragraphs.
+6. Count and display the total paragraphs.
+7. Split each paragraph into sentences.
+8. Count and display the total sentences.
+9. Split each sentence into words.
+10. Apply POS tagging to the words.
+11. Display the first five POS tags of each sentence.
+12. Check that Dr. Smith does not end a sentence.
+13. Stop.
+
+
+'''

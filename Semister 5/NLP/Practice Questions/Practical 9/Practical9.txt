@@ -1,0 +1,155 @@
+#QS-9: Q9. Word sense disambiguation
+# For the word bank, list the WordNet synsets, then disambiguate I deposited money in the bank and We sat near the river bank using
+#  (a) the first-sense baseline and (b) a gloss-overlap or Lesk method.
+# Comment on any wrong answer
+
+
+!pip install -q nltk
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import wordnet as wn
+from nltk.wsd import lesk
+
+# Download required packages
+for pkg in ["wordnet", "omw-1.4", "punkt_tab"]:
+    nltk.download(pkg, quiet=True)
+
+# 1. Display WordNet Synsets of bank
+print("WordNet Synsets of bank:")
+
+synsets = wn.synsets("bank", pos=wn.NOUN)
+
+for syn in synsets:
+    print(syn.name(), "-", syn.definition())
+
+# 2. First Sense Baseline
+first_sense = synsets[0]
+
+print("\nFirst Sense:")
+print(first_sense.name(), "-", first_sense.definition())
+
+# 3. Given sentences
+sentences = [
+    "I deposited money in the bank.",
+    "We sat near the river bank."
+]
+
+# Expected meanings for comparison
+expected = [
+    "Financial Institution",
+    "Land beside a river"
+]
+
+# 4. Apply First Sense and Lesk Method
+for i, sentence in enumerate(sentences):
+
+    print("\nSentence:", sentence)
+
+    # First Sense
+    print("First Sense:", first_sense.name())
+    print("Meaning:", first_sense.definition())
+
+    # Lesk Method
+    tokens = word_tokenize(sentence)
+
+    lesk_result = lesk(tokens, "bank", pos="n")
+
+    if lesk_result:
+        print("Lesk Result:", lesk_result.name())
+        print("Meaning:", lesk_result.definition())
+
+        print("Expected Meaning:", expected[i])
+
+    else:
+        print("Lesk Result: No sense found")
+
+# 5. Observation
+print("\nObservation:")
+print("The first-sense baseline always selects the most common sense.")
+print("The Lesk method selects a sense using context word overlap.")
+print("Lesk may sometimes give incorrect results due to limited overlap.")
+
+
+
+
+
+"""
+THEORY:
+
+1. Word Sense Disambiguation (WSD):
+WSD is the process of identifying the correct
+meaning of a word based on its context.
+
+2. WordNet:
+WordNet is a lexical database that contains
+words, their meanings and relationships.
+
+3. Synsets:
+Synsets are groups of words that have similar
+meanings. Each synset represents one meaning.
+
+4. First Sense Baseline:
+It selects the first and most common meaning
+of a word from WordNet without considering
+the sentence context.
+
+5. Lesk Algorithm:
+Lesk is a WSD algorithm that identifies the
+meaning of a word by comparing the context
+words with the dictionary definitions (glosses)
+of different word senses.
+
+6. Ambiguous Words:
+An ambiguous word has more than one meaning.
+Example: Bank can mean a financial institution
+or land beside a river.
+
+7. Conclusion:
+The first-sense method always selects the first
+meaning, whereas Lesk uses context to identify
+the appropriate meaning. However, Lesk may
+sometimes produce incorrect results.
+"""
+
+
+
+"""
+EXPLANATION:
+
+1. Import NLTK and WordNet libraries.
+2. Download the required NLTK datasets.
+3. Use wn.synsets() to find all meanings of bank.
+4. Display the synset names and their definitions.
+5. Select the first synset as the first-sense baseline.
+6. Take two sentences containing the word bank.
+7. Apply the first-sense method to both sentences.
+8. Tokenize each sentence using word_tokenize().
+9. Apply the Lesk algorithm to identify the meaning
+   of bank using the surrounding context.
+10. Display the selected synset and its meaning.
+11. Compare the results with the expected meanings.
+12. Observe whether any method gives an incorrect result.
+"""
+
+
+
+
+"""
+ALGORITHM:
+
+1. Start.
+2. Import the required NLTK libraries.
+3. Download WordNet and other required datasets.
+4. Find all noun synsets of the word bank.
+5. Display all synsets and their definitions.
+6. Select the first synset as the baseline.
+7. Take the given input sentences.
+8. Apply the first-sense method.
+9. Tokenize each sentence into words.
+10. Apply the Lesk algorithm.
+11. Display the selected meanings.
+12. Compare the results with expected meanings.
+13. Identify any incorrect results.
+14. Stop.
+"""

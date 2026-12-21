@@ -1,0 +1,183 @@
+#QS-4: TF-IDF
+# For Data science uses python, Python is a language, Data science is powerful science, compute TF, IDF = ln(N/df) and TF-IDF by hand.
+# Show the value for uses in Document 1, then add learning to every document and explain its weight.
+
+
+import numpy as np
+import pandas as pd
+
+# Three given documents
+documents = [
+    "Data science uses python",
+    "Python is a language",
+    "Data science is powerful science"
+]
+
+# 1. Tokenization
+tokens = [doc.lower().split() for doc in documents]
+
+# 2. Create Vocabulary
+vocabulary = sorted(set(word for doc in tokens for word in doc))
+
+N = len(documents)
+
+print("Vocabulary:")
+print(vocabulary)
+
+# 3. Calculate Term Frequency (TF)
+counts = np.zeros((N, len(vocabulary)))
+
+for i, doc in enumerate(tokens):
+    for word in doc:
+        counts[i, vocabulary.index(word)] += 1
+
+doc_length = np.array([len(doc) for doc in tokens]).reshape(-1, 1)
+
+tf = counts / doc_length
+
+print("\nTerm Frequency (TF):")
+display(pd.DataFrame(tf, columns=vocabulary).round(4))
+
+# 4. Calculate Inverse Document Frequency (IDF)
+df = (counts > 0).sum(axis=0)
+
+idf = np.log(N / df)
+
+print("\nInverse Document Frequency (IDF):")
+display(pd.DataFrame({"DF": df, "IDF": idf}, index=vocabulary).round(4))
+
+# 5. Calculate TF-IDF
+tfidf = tf * idf
+
+print("\nTF-IDF:")
+display(pd.DataFrame(tfidf, columns=vocabulary).round(4))
+
+# 6. Calculate TF-IDF of 'uses' in Document 1
+index = vocabulary.index("uses")
+
+print("\nTF-IDF of uses in Document 1:")
+print("TF:", tf[0, index])
+print("IDF:", round(idf[index], 4))
+print("TF-IDF:", round(tfidf[0, index], 4))
+
+# 7. Add 'learning' to every document
+new_documents = [doc + " learning" for doc in documents]
+
+new_tokens = [doc.lower().split() for doc in new_documents]
+
+new_vocab = sorted(set(word for doc in new_tokens for word in doc))
+
+new_counts = np.zeros((N, len(new_vocab)))
+
+for i, doc in enumerate(new_tokens):
+    for word in doc:
+        new_counts[i, new_vocab.index(word)] += 1
+
+new_tf = new_counts / np.array(
+    [len(doc) for doc in new_tokens]
+).reshape(-1, 1)
+
+new_df = (new_counts > 0).sum(axis=0)
+
+new_idf = np.log(N / new_df)
+
+new_tfidf = new_tf * new_idf
+
+print("\nUpdated TF-IDF after adding learning:")
+display(pd.DataFrame(new_tfidf, columns=new_vocab).round(4))
+
+print("\nIDF of learning:", round(new_idf[new_vocab.index("learning")], 4))
+print("TF-IDF of learning:", round(new_tfidf[0, new_vocab.index("learning")], 4))
+
+print("\nObservation:")
+print("Learning appears in all documents, so its IDF is zero.")
+print("Therefore, its TF-IDF weight is also zero.")
+
+
+
+
+"""
+THEORY:
+
+1. TF (Term Frequency):
+TF measures how many times a word appears in
+a document compared to the total number of words.
+
+Formula:
+TF = Frequency of word / Total words in document
+
+2. IDF (Inverse Document Frequency):
+IDF measures how important or rare a word is
+across all documents.
+
+Formula:
+IDF = ln(Total number of documents / Documents
+         containing the word)
+
+3. TF-IDF:
+TF-IDF combines TF and IDF to calculate the
+importance of a word in a document.
+
+Formula:
+TF-IDF = TF * IDF
+
+4. Vocabulary:
+It is the collection of all unique words
+present in the given documents.
+
+5. Importance:
+Words appearing in fewer documents get higher
+IDF values, while common words get lower IDF values.
+If a word appears in every document, its IDF
+and TF-IDF values become zero.
+"""
+
+
+"""
+EXPLANATION:
+
+1. Import NumPy and Pandas libraries.
+2. Take three given input documents.
+3. Convert all documents into lowercase and
+   split them into individual words.
+4. Create a vocabulary of all unique words.
+5. Calculate the total number of documents (N).
+6. Create a count matrix to count word frequency.
+7. Calculate Term Frequency (TF) by dividing
+   word count by total words in each document.
+8. Calculate Document Frequency (DF) by counting
+   how many documents contain each word.
+9. Calculate IDF using the formula ln(N / DF).
+10. Calculate TF-IDF by multiplying TF and IDF.
+11. Display TF, IDF and TF-IDF values.
+12. Find the TF-IDF value of 'uses' in Document 1.
+13. Add the word 'learning' to every document.
+14. Recalculate TF, IDF and TF-IDF.
+15. Observe that learning has zero IDF because
+    it appears in all documents.
+16. Display the updated results.
+"""
+
+
+
+"""
+ALGORITHM:
+
+1. Start.
+2. Import NumPy and Pandas libraries.
+3. Take three input documents.
+4. Tokenize the documents into words.
+5. Create a vocabulary of unique words.
+6. Calculate the total number of documents.
+7. Calculate word frequency in each document.
+8. Calculate Term Frequency (TF).
+9. Calculate Document Frequency (DF).
+10. Calculate Inverse Document Frequency (IDF).
+11. Calculate TF-IDF by multiplying TF and IDF.
+12. Find TF-IDF of 'uses' in Document 1.
+13. Add 'learning' to every document.
+14. Recalculate TF, IDF and TF-IDF.
+15. Display the updated results.
+16. Observe the weight of learning.
+17. Stop.
+"""

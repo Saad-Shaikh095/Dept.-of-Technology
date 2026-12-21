@@ -1,0 +1,259 @@
+#QS-12: Domain adaptation with bigram models
+# Train add-one bigram models on Brown (general) and Reuters (domain). Compute P(market | the) under each, and under the interpolation 0.7 domain + 0.3 general.
+# Explain the three numbers.
+
+
+
+import nltk
+from nltk.corpus import brown, reuters
+from collections import Counter
+nltk.download('punkt_tab')
+nltk.download('brown')
+nltk.download('reuters')
+
+
+
+def clean_sentences(corpus):
+    sentences = []
+    for sentence in corpus:
+        words = [
+            word.lower()
+            for word in sentence
+            if word.isalpha()]
+        if len(words) > 1:
+            sentences.append(words)
+
+    return sentences
+
+
+
+
+general_sentences = clean_sentences(brown.sents())
+domain_sentences = clean_sentences(reuters.sents())
+
+print("Brown Corpus sentences:", len(general_sentences))
+print("Reuters Corpus sentences:", len(domain_sentences))
+
+
+
+
+
+vocab = set()
+for sentence in general_sentences + domain_sentences:
+    vocab.update(sentence)
+print("Vocabulary Size:", len(vocab))
+
+
+
+
+
+def ngrams(tokens, n):
+    return [
+        tuple(tokens[i:i+n])
+        for i in range(len(tokens) - n + 1) ]
+
+
+
+
+def train_ngram(sentences, n):
+    ng = Counter()
+    ctx = Counter()
+    for tokens in sentences:
+        ng.update(ngrams(tokens, n))
+        if n > 1:
+            ctx.update(ngrams(tokens, n-1))
+
+    return ng, ctx
+
+
+
+
+
+def prob_add1(ngram, ng_counts, ctx_counts, vocab):
+    V = len(vocab)
+    if len(ngram) == 1:
+        total = sum(ng_counts.values())
+        return (ng_counts[ngram] + 1) / (total + V)
+    context = ngram[:-1]
+    return (ng_counts[ngram] + 1) / (ctx_counts[context] + V )
+
+
+
+
+n = 2
+general_ng, general_ctx = train_ngram(general_sentences, n)
+domain_ng, domain_ctx = train_ngram(domain_sentences, n)
+
+
+
+
+
+context = ('the',)
+word = 'market'
+
+gram = context + (word,)
+P_general = prob_add1( gram, general_ng, general_ctx, vocab)
+
+P_domain = prob_add1(gram, domain_ng, domain_ctx, vocab)
+
+
+
+
+lambda_value = 0.7
+P_adapted = (lambda_value * P_domain + (1 - lambda_value) * P_general)
+
+
+
+
+
+
+print("\nN-gram Model: Bigram")
+print("Selected N-gram:", gram)
+
+print("\nGeneral Language Model")
+print("N-gram Count:", general_ng[gram])
+print("Context Count:", general_ctx[context])
+print("Probability:", round(P_general, 6))
+
+print("\nDomain-Specific Language Model")
+print("N-gram Count:", domain_ng[gram])
+print("Context Count:", domain_ctx[context])
+print("Probability:", round(P_domain, 6))
+
+print("\nInterpolation Results")
+print("Lambda:", lambda_value)
+print("Adapted Probability:", round(P_adapted, 6))
+
+
+
+"""
+THEORY:
+
+Domain Adaptation is a technique used to adapt a language
+model to a particular subject or domain.
+
+For example:
+Brown Corpus contains general English text.
+Reuters Corpus contains news and financial-related text.
+
+A Bigram Model predicts the next word using the previous word.
+
+Example:
+"The market is growing."
+
+Here, "the market" is a bigram.
+
+Add-One Smoothing:
+It adds 1 to every bigram count to avoid zero probability.
+
+Formula:
+
+P(word | context) =
+(Count(context, word) + 1) /
+(Count(context) + Vocabulary Size)
+
+Interpolation:
+It combines probabilities from two language models.
+
+Formula:
+
+P(adapted) =
+0.7 x P(domain) + 0.3 x P(general)
+
+Here, the domain model gets 70% importance and the
+general model gets 30% importance.
+"""
+
+
+"""
+EXPLANATION:
+
+1. Import nltk, brown, reuters and Counter libraries.
+
+2. Download the Brown and Reuters corpora.
+
+3. Define clean_sentences():
+   - Converts words into lowercase.
+   - Removes numbers and punctuation.
+   - Keeps sentences having more than one word.
+
+4. Load sentences from:
+   - Brown Corpus (General language).
+   - Reuters Corpus (News domain).
+
+5. Create a vocabulary containing all unique words
+   from both corpora.
+
+6. Define ngrams():
+   It creates groups of consecutive words.
+   For bigrams, it creates groups of two words.
+
+7. Define train_ngram():
+   - Counts how many times each bigram occurs.
+   - Counts how many times each context occurs.
+
+8. Define prob_add1():
+   Calculates probability using Add-One Smoothing.
+   It adds 1 to the bigram count and vocabulary size
+   to avoid zero probability.
+
+9. Set n = 2 to create a Bigram Model.
+
+10. Train two models:
+    - General Model using Brown Corpus.
+    - Domain Model using Reuters Corpus.
+
+11. Select the context 'the' and the next word 'market'.
+
+12. Calculate P(market | the) for both models.
+
+13. Set lambda = 0.7.
+
+14. Calculate the adapted probability using interpolation:
+    70% Domain Model + 30% General Model.
+
+15. Display all counts and probabilities.
+"""
+
+
+
+
+"""
+ALGORITHM:
+
+1. Start the program.
+
+2. Import required libraries.
+
+3. Download Brown and Reuters datasets.
+
+4. Clean both corpora by converting words to lowercase
+   and removing punctuation and numbers.
+
+5. Create a common vocabulary from both datasets.
+
+6. Generate bigrams using a sliding window.
+
+7. Count bigrams and their context frequencies.
+
+8. Train the general language model using Brown Corpus.
+
+9. Train the domain-specific language model using Reuters Corpus.
+
+10. Apply Add-One Smoothing to calculate probabilities.
+
+11. Select 'the' as context and 'market' as the next word.
+
+12. Calculate P(market | the) using the general model.
+
+13. Calculate P(market | the) using the domain model.
+
+14. Set lambda value to 0.7.
+
+15. Calculate the adapted probability using:
+    P(adapted) = 0.7 x P(domain) + 0.3 x P(general)
+
+16. Display all three probabilities.
+
+17. Stop.
+"""

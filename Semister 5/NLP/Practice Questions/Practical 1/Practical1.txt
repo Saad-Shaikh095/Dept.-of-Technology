@@ -1,0 +1,156 @@
+# QS-1:Tokenization, stemming and lemmatization
+# Take the sentence Don't blink! The data scientists are buying new computers for their user studies.
+# Tokenize it with word_tokenize; apply the Porter stemmer and the WordNet lemmatizer with and without POS; show the effect of stop-word removal.
+# Explain three differences you observe.
+
+!pip install -q nltk
+
+import nltk
+import pandas as pd
+
+from nltk.tokenize import word_tokenize
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk.corpus import stopwords, wordnet
+from nltk import pos_tag
+
+# Download required NLTK packages
+for pkg in ["punkt", "punkt_tab", "stopwords", "wordnet",
+            "averaged_perceptron_tagger_eng"]:
+    nltk.download(pkg, quiet=True)
+
+# Given sentence
+text = "Don't blink! The data scientists are buying new computers for their user studies."
+
+print("Original Sentence:")
+print(text)
+
+# 1. Tokenization
+tokens = word_tokenize(text)
+
+print("\nTokens:")
+print(tokens)
+
+# 2. Stemming and Lemmatization
+stemmer = PorterStemmer()
+lemmatizer = WordNetLemmatizer()
+
+# Function to convert POS tags
+def get_pos(tag):
+    if tag.startswith('J'):
+        return wordnet.ADJ
+    elif tag.startswith('V'):
+        return wordnet.VERB
+    elif tag.startswith('R'):
+        return wordnet.ADV
+    else:
+        return wordnet.NOUN
+
+# POS tagging
+tagged_words = pos_tag(tokens)
+
+# Create result table
+data = []
+
+for word, tag in tagged_words:
+    if word.isalnum():
+        data.append({
+            "Word": word,
+            "POS": tag,
+            "Porter Stem": stemmer.stem(word.lower()),
+            "Lemma Without POS": lemmatizer.lemmatize(word.lower()),
+            "Lemma With POS": lemmatizer.lemmatize(
+                word.lower(), get_pos(tag))
+        })
+
+print("\nStemming and Lemmatization:")
+display(pd.DataFrame(data))
+
+# 3. Stop-word Removal
+stop_words = set(stopwords.words('english'))
+
+filtered_words = [
+    word for word in tokens
+    if word.isalnum() and word.lower() not in stop_words
+]
+
+print("\nAfter Stop-word Removal:")
+print(filtered_words)
+
+# 4. Three Observations
+print("\nThree Differences Observed:")
+
+print("1. Stemming cuts word endings, while lemmatization "
+      "converts words into meaningful base forms.")
+
+print("2. Lemmatization with POS considers the grammatical "
+      "role of a word and gives more accurate results.")
+
+print("3. Stop-word removal removes common words like "
+      "the, are, for and their.")
+
+
+
+
+
+
+
+'''
+Theory: - 
+
+1. Tokenization:
+Tokenization is the process of breaking a sentence
+into smaller parts called tokens (words).
+
+2. Stemming:
+Stemming is the process of removing prefixes or
+suffixes from words to get their root form.
+Example: studies -> studi
+
+3. Lemmatization:
+Lemmatization converts words into their meaningful
+dictionary form.
+Example: buying -> buy
+
+4. POS Tagging:
+POS tagging identifies the grammatical category
+of a word, such as noun, verb or adjective.
+
+5. Stop-word Removal:
+It removes commonly used words like is, the, are
+and for that may not carry important meaning.
+
+
+
+Explanation: - 
+
+1. Import NLTK and Pandas libraries.
+2. Download the required NLTK datasets.
+3. Initialize Porter Stemmer and WordNet Lemmatizer.
+4. Take the given input sentence.
+5. Use split() and word_tokenize() to tokenize the sentence.
+6. Apply Porter Stemmer to find the root form of words.
+7. Apply WordNet Lemmatizer without POS information.
+8. Use POS tagging to identify the grammatical category.
+9. Apply lemmatization with POS information.
+10. Remove stop words using the NLTK stopwords list.
+11. Display all results using Pandas DataFrame.
+
+
+ALGORITHM:
+
+1. Start.
+2. Import the required libraries.
+3. Download the required NLTK datasets.
+4. Initialize the stemmer and lemmatizer.
+5. Take the input sentence.
+6. Tokenize the sentence using word_tokenize().
+7. Apply stemming and lemmatization without POS.
+8. Perform POS tagging on the tokens.
+9. Apply lemmatization with POS information.
+10. Remove stop words from the tokens.
+11. Display the results.
+12. Stop.
+
+
+
+'''

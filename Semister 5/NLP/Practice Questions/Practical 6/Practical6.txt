@@ -1,0 +1,131 @@
+# 6. Regex versus CFG Write a regex that accepts Det Noun Verb Noun sentences and a CFG for the same, test both on The cat eats food and The cat that chased the mouse eats food , and explain which one can handle the second and why.
+
+
+import re
+import nltk
+from nltk import CFG, ChartParser
+
+# 1. Regular Expression
+pattern = r"^the (cat|dog|mouse|food) (eats|chased) (cat|dog|mouse|food)$"
+
+# 2. Context-Free Grammar
+grammar = CFG.fromstring("""
+S -> NP VP
+NP -> Det N
+NP -> Det N Rel
+Rel -> "that" V NP
+VP -> V NP
+
+Det -> "the" | "an"
+N -> "cat" | "dog" | "mouse" | "food"
+V -> "eats" | "chased"
+""")
+
+parser = ChartParser(grammar)
+
+# 3. Given sentences
+sentences = [
+    "The cat eats food",
+    "The cat that chased the mouse eats food"
+]
+
+# 4. Test both Regex and CFG
+for sentence in sentences:
+
+    text = sentence.lower()
+    tokens = text.split()
+
+    regex_result = bool(re.fullmatch(pattern, text))
+    trees = list(parser.parse(tokens))
+
+    print("\nSentence:", sentence)
+
+    print("Regex:", "VALID" if regex_result else "INVALID")
+
+    print("CFG:", "VALID" if trees else "INVALID")
+
+    if trees:
+        print("\nParse Tree:")
+        trees[0].pretty_print()
+
+# 5. Observation
+print("\nObservation:")
+print("Regex accepts the simple sentence but rejects the second sentence.")
+print("CFG accepts both sentences because it supports recursive grammar rules.")
+
+
+"""
+THEORY:
+
+1. Regular Expression (Regex):
+Regex is a pattern-matching technique used to
+identify strings that follow a specific pattern.
+It is mainly used for simple text matching.
+
+2. Context-Free Grammar (CFG):
+CFG is a set of grammar rules used to describe
+the structure of sentences in a language.
+It can handle complex sentence structures.
+
+3. Difference between Regex and CFG:
+Regex is suitable for simple patterns, whereas
+CFG can handle complex grammatical structures
+using recursive grammar rules.
+
+4. Parse Tree:
+A parse tree is a tree representation that shows
+the grammatical structure of a sentence.
+
+5. Recursive Grammar:
+Recursive grammar allows grammar rules to refer
+to other grammar rules, helping to handle complex
+sentence structures.
+
+6. Conclusion:
+CFG can handle the second sentence because it
+contains a relative clause, whereas the given
+Regex pattern supports only a simple structure.
+"""
+
+
+
+"""
+EXPLANATION:
+
+1. Import re and NLTK libraries.
+2. Define a regular expression pattern to accept
+   simple Det Noun Verb Noun sentences.
+3. Create a Context-Free Grammar using CFG.fromstring().
+4. Define grammar rules for sentences, noun phrases,
+   verb phrases and relative clauses.
+5. Create a parser using ChartParser().
+6. Take two input sentences.
+7. Convert sentences into lowercase.
+8. Split sentences into individual words.
+9. Test each sentence using Regex.
+10. Test each sentence using the CFG parser.
+11. Display whether each sentence is valid or invalid.
+12. Display the parse tree for valid CFG sentences.
+13. Compare the results of Regex and CFG.
+"""
+
+
+
+"""
+ALGORITHM:
+
+1. Start.
+2. Import the required libraries.
+3. Define a Regex pattern for simple sentences.
+4. Define a Context-Free Grammar.
+5. Create a ChartParser using the grammar.
+6. Take two input sentences.
+7. Convert each sentence into lowercase.
+8. Tokenize each sentence using split().
+9. Check each sentence using Regex.
+10. Parse each sentence using CFG.
+11. Display VALID or INVALID results.
+12. Display the parse tree for valid sentences.
+13. Compare the results of Regex and CFG.
+14. Stop.
+"""

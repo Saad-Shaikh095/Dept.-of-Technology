@@ -1,0 +1,166 @@
+#QS-10:Bigram and trigram counts
+# Using the Brown corpus, build bigram and trigram counts with a sliding window and print the three most likely words after the king with their probabilities.
+# State two limitations of your program.
+
+import nltk
+from nltk.corpus import brown
+from nltk.tokenize import word_tokenize
+
+nltk.download('brown')
+nltk.download('punkt')
+nltk.download('punkt_tab')
+
+# Load Brown corpus
+corpus = brown.words()
+words = [w.lower() for w in corpus]
+
+vocab = set(words)
+
+print("Total words:", len(words))
+print("Vocabulary size:", len(vocab))
+
+# Count bigrams and trigrams
+bigram_counts = {}
+trigram_counts = {}
+
+# Bigram counting
+for i in range(len(words) - 1):
+    bigram = (words[i], words[i + 1])
+    bigram_counts[bigram] = bigram_counts.get(bigram, 0) + 1
+
+# Trigram counting
+for i in range(len(words) - 2):
+    trigram = (words[i], words[i + 1], words[i + 2])
+    trigram_counts[trigram] = trigram_counts.get(trigram, 0) + 1
+
+# Display example counts
+print("\nBigram count ('the', 'king'):",
+      bigram_counts.get(('the', 'king'), 0))
+
+print("Trigram count ('the', 'king', 'has'):",
+      trigram_counts.get(('the', 'king', 'has'), 0))
+
+# Predict next word
+def suggest_next_word(text):
+    tokens = word_tokenize(text.lower())
+
+    if len(tokens) < 2:
+        print("Please enter at least two words.")
+        return
+
+    last_bigram = (tokens[-2], tokens[-1])
+    bigram_count = bigram_counts.get(last_bigram, 0)
+
+    if bigram_count == 0:
+        print("No suggestions found.")
+        return
+
+    probabilities = {}
+
+    for word in vocab:
+        trigram = (last_bigram[0], last_bigram[1], word)
+
+        count = trigram_counts.get(trigram, 0)
+        probability = count / bigram_count
+
+        if count > 0:
+            probabilities[word] = probability
+
+    top_three = sorted(
+        probabilities.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )[:3]
+
+    print("\nTop 3 suggestions after:", text)
+
+    for word, probability in top_three:
+        print(word, ":", round(probability, 4))
+
+# Test the program
+suggest_next_word("the king")
+
+
+"""
+THEORY:
+
+1. N-gram:
+An N-gram is a sequence of N consecutive words
+in a sentence or text.
+
+2. Bigram:
+A Bigram is a sequence of two consecutive words.
+Example: the king
+
+3. Trigram:
+A Trigram is a sequence of three consecutive words.
+Example: the king has
+
+4. Sliding Window:
+It is a technique used to move through text
+one word at a time to create bigrams and trigrams.
+
+5. Brown Corpus:
+Brown Corpus is a collection of English text
+used for NLP and language processing tasks.
+
+6. Probability:
+Probability measures how likely a word is to
+appear after a given sequence of words.
+
+Formula:
+P(w3 | w1, w2) =
+Count(w1, w2, w3) / Count(w1, w2)
+
+7. Next Word Prediction:
+It predicts the next word based on the previous
+two words using trigram probabilities.
+
+8. Conclusion:
+Bigram and trigram models help understand word
+sequences and predict the next word in a sentence.
+"""
+
+"""
+EXPLANATION:
+
+1. Import NLTK and Brown Corpus libraries.
+2. Download the required NLTK datasets.
+3. Load words from the Brown Corpus.
+4. Convert all words into lowercase.
+5. Create a vocabulary of unique words.
+6. Count bigrams using a sliding window of two words.
+7. Count trigrams using a sliding window of three words.
+8. Display example bigram and trigram counts.
+9. Define a function to predict the next word.
+10. Tokenize the input text into words.
+11. Select the last two words of the input.
+12. Find the bigram count of these two words.
+13. Calculate trigram probabilities for possible words.
+14. Sort the probabilities in descending order.
+15. Display the three most likely next words.
+16. Test the program using "the king".
+"""
+
+
+
+"""
+ALGORITHM:
+
+1. Start.
+2. Import the required NLTK libraries.
+3. Download the Brown Corpus and tokenizer datasets.
+4. Load words from the Brown Corpus.
+5. Convert all words into lowercase.
+6. Create a vocabulary of unique words.
+7. Initialize empty bigram and trigram dictionaries.
+8. Count bigrams using a sliding window.
+9. Count trigrams using a sliding window.
+10. Define a function for next-word prediction.
+11. Take an input sentence.
+12. Extract the last two words.
+13. Calculate the probability of possible next words.
+14. Sort the probabilities in descending order.
+15. Display the top three predicted words.
+16. Stop.
+"""
